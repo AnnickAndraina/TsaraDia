@@ -1,0 +1,121 @@
+<?php
+// Simple autoloader pour les classes du projet
+spl_autoload_register(function ($class) {
+    // Remplace les backslashes par des slashes
+    $file = str_replace('\\', '/', $class);
+    
+    // Essaie différents chemins
+    $paths = [
+        __DIR__ . '/../app/' . $file . '.php',
+        __DIR__ . '/../app/services/' . basename($file) . '.php',
+        __DIR__ . '/../app/controllers/' . basename($file) . '.php',
+        __DIR__ . '/../app/repositories/' . basename($file) . '.php',
+    ];
+    
+    foreach ($paths as $path) {
+        if (file_exists($path)) {
+            require_once $path;
+            return;
+        }
+    }
+});
+
+// Flight mock - si Flight n'est pas installé
+if (!class_exists('Flight')) {
+    class Flight {
+        public static $routes = [];
+        public static $db_instance = null;
+        public static $config = [];
+        
+        public static function register($name, $class, $args = []) {
+            self::$config[$name] = [$class, $args];
+        }
+        
+        public static function db() {
+            if (!self::$db_instance) {
+                $config = require __DIR__ . '/../app/config.php';
+                try {
+                    self::$db_instance = new PDO(
+                        "mysql:host=localhost;dbname=tp_validation2;charset=utf8mb4",
+                        'root',
+                        'root',
+                        [
+                            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                        ]
+                    );
+                } catch (Exception $e) {
+                    die("DB Connection Error: " . $e->getMessage());
+                }
+            }
+            return self::$db_instance;
+        }
+        
+        public static function set($key, $value) {
+            self::$config[$key] = $value;
+        }
+        
+        public static function route($method_path, $handler) {
+            self::$routes[] = [$method_path, $handler];
+        }
+        
+        public static function render($view, $data = []) {
+            extract($data);
+            $view_file = __DIR__ . '/../app/views/' . str_replace('.', '/', $view) . '.php';
+            if (file_exists($view_file)) {
+                require $view_file;
+            } else {
+                echo "View not found: $view_file";
+            }
+        }
+        
+        public static function request() {
+            return (object)[
+                'data' => (object)array_merge($_POST, $_GET),
+                'method' => $_SERVER['REQUEST_METHOD'],
+                'url' => $_SERVER['REQUEST_URI']
+            ];
+        }
+        
+        public static function json($data) {
+            header('Content-Type: application/json');
+            echo json_encode($data);
+        }
+        
+        public static function redirect($url) {
+            header("Location: $url");
+            exit;
+        }
+        
+        public static function start() {
+            // Route dispatcher
+            $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+            $request_uri = str_replace('/flight-mvc-validation-skeleton/public', '', $request_uri);
+            if (!$request_uri || $request_uri === '/') $request_uri = '/register';
+            
+            $method = $_SERVER['REQUEST_METHOD'];
+            
+            foreach (self::$routes as [$route_pattern, $handler]) {
+                $parts = explode(' ', $route_pattern);
+                $route_method = $parts[0];
+                $route_path = $parts[1] ?? '/';
+                
+                if ($route_method === $method && $route_path === $request_uri) {
+                    if (is_array($handler)) {
+                        $class = $handler[0];
+                        $method = $handler[1];
+                        $class::$method();
+                    } else {
+                        $handler();
+                    }
+                    return;
+                }
+            }
+            
+            http_response_code(404);
+            echo "Route not found: $method $request_uri";
+        }
+    }
+}
+
+return [];
