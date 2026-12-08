@@ -13,5 +13,11 @@ Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('GET /logout', ['AuthController', 'logout']);
 
 Flight::route('GET /', function() {
+     Flight::render('auth/accueil');
+   });
+
+/*
+Flight::route('GET /', function() {
   Flight::redirect('/register');
 });
+*/
