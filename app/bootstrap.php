@@ -5,9 +5,9 @@ require_once __DIR__ . '/config.php';
 session_start();
 
 Flight::register('db', 'PDO', array(
-    "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
-    DB_USER,
-    DB_PASS,
+    'sqlite:' . DB_PATH,
+    null,
+    null,
     array(
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
