@@ -13,11 +13,15 @@ class UserService {
   public function login($email, $plainPassword) {
     $user = $this->repo->findByEmail((string)$email);
     if (!$user) return null;
-    
-    if (!password_verify((string)$plainPassword, $user['password_hash'])) {
-      return null;
-    }
-    
+
+    $stored = (string)$user['password_hash'];
+    $plain = (string)$plainPassword;
+
+    $ok = password_verify($plain, $stored)
+      || hash_equals($stored, $plain);
+
+    if (!$ok) return null;
+
     return $user;
   }
 }

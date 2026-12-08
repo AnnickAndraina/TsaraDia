@@ -33,17 +33,23 @@ if (!class_exists('Flight')) {
         
         public static function db() {
             if (!self::$db_instance) {
-                $config = require __DIR__ . '/../app/config.php';
                 try {
-                    self::$db_instance = new PDO(
-                        "mysql:host=localhost;dbname=tp_validation2;charset=utf8mb4",
-                        'root',
-                        'root',
-                        [
-                            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-                        ]
-                    );
+                    $registered = self::$config['db'] ?? null;
+                    if ($registered) {
+                        [$class, $args] = $registered;
+                        self::$db_instance = new $class(...$args);
+                    } else {
+                        require_once __DIR__ . '/../app/config.php';
+                        self::$db_instance = new PDO(
+                            'sqlite:' . DB_PATH,
+                            null,
+                            null,
+                            [
+                                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                            ]
+                        );
+                    }
                 } catch (Exception $e) {
                     die("DB Connection Error: " . $e->getMessage());
                 }
