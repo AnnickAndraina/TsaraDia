@@ -124,16 +124,35 @@ class AuthController {
       return;
     }
 
-    // Login successful - store user in session
-    $_SESSION['user_id'] = $user['id'];
-    $_SESSION['user_email'] = $user['email'];
-    $_SESSION['user_nom'] = $user['nom'];
-    $_SESSION['user_prenom'] = $user['prenom'];
+      // Connexion réussie : on stocke l'utilisateur en session
+      session_regenerate_id(true);
+      $_SESSION['user_id']        = $user['id'];
+      $_SESSION['user_email']     = $user['email'];
+      $_SESSION['user_nom']       = $user['nom'];
+      $_SESSION['user_prenom']    = $user['prenom'];
+      $_SESSION['user_telephone'] = $user['telephone'];
+      $_SESSION['user_role']      = $user['role'];
 
-    Flight::render('auth/login-success', [
-      'user' => $user
-    ]);
-  }
+      Flight::redirect('/accueil');   // au lieu de Flight::render(...)
+    }
+
+    public static function showAccueil() {
+      // Pas connecté -> retour au login
+      if (empty($_SESSION['user_email'])) {
+        Flight::redirect('/login');
+        return;
+      }
+
+      Flight::render('auth/accueil', [
+        'user' => [
+          'nom'       => $_SESSION['user_nom'] ?? '',
+          'prenom'    => $_SESSION['user_prenom'] ?? '',
+          'email'     => $_SESSION['user_email'] ?? '',
+          'telephone' => $_SESSION['user_telephone'] ?? '',
+          'role'      => $_SESSION['user_role'] ?? null,
+        ]
+      ]);
+    }
 
   public static function logout() {
     session_destroy();

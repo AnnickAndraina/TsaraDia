@@ -11,6 +11,7 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('GET /logout', ['AuthController', 'logout']);
+Flight::route('GET /accueil', ['AuthController', 'showAccueil']);
 
 Flight::route('GET /', function() {
   Flight::redirect('/register');

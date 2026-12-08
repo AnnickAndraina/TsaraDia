@@ -25,13 +25,13 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
           <form method="post" action="/login" novalidate>
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
-              <input id="email" name="email" type="email" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>" required>
+              <input id="email" name="email" type="email" value="patrick@gmail.com" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>" required>
               <div class="invalid-feedback" id="emailError"><?= e($errors['email'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
               <label for="password" class="form-label">Mot de passe</label>
-              <input id="password" name="password" type="password" class="form-control <?= cls_invalid($errors,'password') ?>" required>
+              <input id="password" name="password" type="password" value="hash_test_03" class="form-control <?= cls_invalid($errors,'password') ?>" required>
               <div class="invalid-feedback" id="passwordError"><?= e($errors['password'] ?? '') ?></div>
             </div>
 

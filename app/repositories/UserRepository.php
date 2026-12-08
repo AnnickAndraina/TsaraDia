@@ -11,9 +11,11 @@ class UserRepository {
 
   public function findByEmail($email) {
     $st = $this->pdo->prepare("
-      SELECT id_utilisateur AS id, nom, prenom, email, mot_de_passe AS password_hash, telephone
-      FROM utilisateur
-      WHERE email=? LIMIT 1
+      SELECT u.id_utilisateur AS id, u.nom, u.prenom, u.email,
+             u.mot_de_passe AS password_hash, u.telephone, r.nom_role AS role
+      FROM utilisateur u
+      LEFT JOIN role r ON COALESCE(r.id_role, r.rowid) = u.id_role
+      WHERE u.email=? LIMIT 1
     ");
     $st->execute([(string)$email]);
     return $st->fetch();
