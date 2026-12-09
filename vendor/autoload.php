@@ -97,7 +97,8 @@ if (!class_exists('Flight')) {
             // Route dispatcher
             $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
             $request_uri = str_replace('/flight-mvc-validation-skeleton/public', '', $request_uri);
-            if (!$request_uri || $request_uri === '/') $request_uri = '/register';
+            if (!$request_uri) $request_uri = '/';
+
             
             $method = $_SERVER['REQUEST_METHOD'];
             
