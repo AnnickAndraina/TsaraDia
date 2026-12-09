@@ -1,15 +1,18 @@
 <?php
-if (!function_exists('h')) {
-  function h($value): string {
-    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-  }
-}
-
 // Variables optionnelles : $pageTitle (titre de l'onglet), $active (lien du menu à surligner)
 $authUser  = Auth::user();
 $pageTitle = $pageTitle ?? 'TsaraDia';
 $active    = $active ?? '';
 $roleInfo  = Auth::roleInfo($authUser['role'] ?? null);
+
+// Menu : [clé, adresse, libellé, permission requise (null = tout utilisateur connecté)]
+// Un lien n'apparaît que si le rôle a le droit : MAIS la vraie protection reste dans les contrôleurs.
+$menu = [
+  ['accueil', '/accueil', 'Accueil',  null],
+  ['clients', '/clients', 'Clients',  'client.view'],
+  ['departs', '/departs', 'Départs',  'depart.view'],
+  ['trajets', '/trajets', 'Trajets',  'trajet.view'],
+];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -21,7 +24,7 @@ $roleInfo  = Auth::roleInfo($authUser['role'] ?? null);
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="bg-soft-light">
+<body class="bg-light">
 
 <nav class="navbar navbar-expand-md navbar-dark navbar-tsaradia bg-primary" aria-label="Navigation principale">
   <div class="container">
@@ -34,16 +37,14 @@ $roleInfo  = Auth::roleInfo($authUser['role'] ?? null);
 
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto mb-2 mb-md-0">
-        <li class="nav-item">
-          <a class="nav-link <?= $active === 'accueil' ? 'active' : '' ?>"
-             href="/accueil" <?= $active === 'accueil' ? 'aria-current="page"' : '' ?>>Accueil</a>
-        </li>
-        <?php if (Auth::can('client.view')): ?>
-        <li class="nav-item">
-          <a class="nav-link <?= $active === 'clients' ? 'active' : '' ?>"
-             href="/clients" <?= $active === 'clients' ? 'aria-current="page"' : '' ?>>Clients</a>
-        </li>
-        <?php endif; ?>
+        <?php foreach ($menu as [$key, $url, $label, $perm]): ?>
+          <?php if ($authUser && ($perm === null || Auth::can($perm))): ?>
+          <li class="nav-item">
+            <a class="nav-link <?= $active === $key ? 'active' : '' ?>" href="<?= $url ?>"
+               <?= $active === $key ? 'aria-current="page"' : '' ?>><?= h($label) ?></a>
+          </li>
+          <?php endif; ?>
+        <?php endforeach; ?>
       </ul>
 
       <?php if ($authUser): ?>
@@ -60,3 +61,7 @@ $roleInfo  = Auth::roleInfo($authUser['role'] ?? null);
 </nav>
 
 <main class="container py-4">
+
+<?php foreach (flash_pull() as $f): ?>
+  <div class="alert alert-<?= h($f['type']) ?>" role="status"><?= h($f['message']) ?></div>
+<?php endforeach; ?>

@@ -1,17 +1,17 @@
 CREATE TABLE role (
-    id_role SERIAL PRIMARY KEY,
+    id_role INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_role VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE client (
-    id_client SERIAL PRIMARY KEY,
+    id_client INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100),
     telephone VARCHAR(30) NOT NULL
 );
 
 CREATE TABLE utilisateur (
-    id_utilisateur SERIAL PRIMARY KEY,
+    id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT,
     id_role INT NOT NULL REFERENCES role(id_role),
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100),
@@ -26,7 +26,7 @@ CREATE TABLE utilisateur (
 );
 
 CREATE TABLE vehicule (
-    id_vehicule SERIAL PRIMARY KEY,
+    id_vehicule INTEGER PRIMARY KEY AUTOINCREMENT,
     immatriculation VARCHAR(50) NOT NULL UNIQUE,
     marque VARCHAR(100) NOT NULL,
     modele VARCHAR(100) NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE vehicule (
 );
 
 CREATE TABLE chauffeur (
-    id_chauffeur SERIAL PRIMARY KEY,
+    id_chauffeur INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100),
     telephone VARCHAR(30),
@@ -48,14 +48,14 @@ CREATE TABLE chauffeur (
 );
 
 CREATE TABLE ville (
-    id_ville SERIAL PRIMARY KEY,
+    id_ville INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_ville VARCHAR(100) NOT NULL UNIQUE,
     province VARCHAR(100),
     actif BOOLEAN DEFAULT TRUE
 );
 
 CREATE TABLE trajet (
-    id_trajet SERIAL PRIMARY KEY,
+    id_trajet INTEGER PRIMARY KEY AUTOINCREMENT,
     id_ville_depart INT NOT NULL REFERENCES ville(id_ville),
     id_ville_arrivee INT NOT NULL REFERENCES ville(id_ville),
     distance_km NUMERIC(10,2),
@@ -68,7 +68,7 @@ CREATE TABLE trajet (
 );
 
 CREATE TABLE depart (
-    id_depart SERIAL PRIMARY KEY,
+    id_depart INTEGER PRIMARY KEY AUTOINCREMENT,
     id_trajet INT NOT NULL REFERENCES trajet(id_trajet),
     id_vehicule INT NOT NULL REFERENCES vehicule(id_vehicule),
     id_chauffeur INT NOT NULL REFERENCES chauffeur(id_chauffeur),
@@ -78,7 +78,7 @@ CREATE TABLE depart (
 );
 
 CREATE TABLE reservation (
-    id_reservation SERIAL PRIMARY KEY,
+    id_reservation INTEGER PRIMARY KEY AUTOINCREMENT,
     numero_reservation VARCHAR(50) UNIQUE NOT NULL,
     id_client INT NOT NULL REFERENCES client(id_client),
     id_depart INT NOT NULL REFERENCES depart(id_depart),
@@ -92,7 +92,7 @@ CREATE TABLE reservation (
 );
 
 CREATE TABLE paiement (
-    id_paiement SERIAL PRIMARY KEY,
+    id_paiement INTEGER PRIMARY KEY AUTOINCREMENT,
     id_reservation INT NOT NULL REFERENCES reservation(id_reservation),
     montant NUMERIC(12,2) NOT NULL,
     mode_paiement VARCHAR(50) NOT NULL,

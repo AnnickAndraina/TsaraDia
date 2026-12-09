@@ -93,33 +93,44 @@ if (!class_exists('Flight')) {
             exit;
         }
         
+        /** Page introuvable (404) : même nom que dans le vrai Flight. */
+        public static function notFound() {
+            http_response_code(404);
+            self::render('errors/404', ['pageTitle' => 'Page introuvable']);
+            exit;
+        }
+
         public static function start() {
             // Route dispatcher
             $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
             $request_uri = str_replace('/flight-mvc-validation-skeleton/public', '', $request_uri);
             if (!$request_uri || $request_uri === '/') $request_uri = '/register';
-            
-            $method = $_SERVER['REQUEST_METHOD'];
-            
+
+            $http_method = $_SERVER['REQUEST_METHOD'];
+
             foreach (self::$routes as [$route_pattern, $handler]) {
-                $parts = explode(' ', $route_pattern);
+                $parts = explode(' ', $route_pattern, 2);
                 $route_method = $parts[0];
                 $route_path = $parts[1] ?? '/';
-                
-                if ($route_method === $method && $route_path === $request_uri) {
+                if ($route_method !== $http_method) continue;
+
+                // Paramètres de route, même syntaxe que Flight : /departs/@id ou /departs/@id:[0-9]+
+                $regex = '#^' . preg_replace_callback('/@(\w+)(?::([^\/]+))?/', function ($m) {
+                    return '(' . ($m[2] ?? '[^/]+') . ')';
+                }, $route_path) . '$#';
+
+                if (preg_match($regex, $request_uri, $m)) {
+                    array_shift($m);   // $m = valeurs capturées (ex. ['5']), transmises au contrôleur
                     if (is_array($handler)) {
-                        $class = $handler[0];
-                        $method = $handler[1];
-                        $class::$method();
+                        [$class, $action] = $handler;
+                        $class::$action(...$m);
                     } else {
-                        $handler();
+                        $handler(...$m);
                     }
                     return;
                 }
             }
-            
-            http_response_code(404);
-            echo "Route not found: $method $request_uri";
+            self::notFound();
         }
     }
 }
