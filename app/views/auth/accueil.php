@@ -1,4 +1,8 @@
 <?php
+$pageTitle = 'Accueil';
+$active = 'accueil';
+include __DIR__ . '/../partials/header.php';
+
 $nomComplet = trim(($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? ''));
 $role = $user['role'] ?? 'Non défini';
 
@@ -30,3 +34,5 @@ $info = $roles[$role] ?? ['label' => $role, 'badge' => 'bg-secondary', 'msg' => 
     <a href="/logout" class="btn btn-danger w-100">Se déconnecter</a>
   </div>
 </section>
+
+<?php include __DIR__ . '/../partials/footer.php'; ?>

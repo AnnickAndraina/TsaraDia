@@ -13,6 +13,9 @@ Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('GET /logout', ['AuthController', 'logout']);
 Flight::route('GET /accueil', ['AuthController', 'showAccueil']);
 
+Flight::route('GET /clients', ['ClientController', 'index']);
+
+
 Flight::route('GET /', function() {
-  Flight::redirect('/register');
+  Flight::redirect('/accueil');
 });
