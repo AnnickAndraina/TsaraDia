@@ -139,4 +139,12 @@ class AuthController {
     session_destroy();
     Flight::redirect('/login');
   }
+
+  public static function showAccueil() {
+    $repository = new TrajetRepository(Flight::db());
+    $trajets = $repository->listActiveTrajets();
+
+    Flight::render('auth/accueil', ['trajets' => $trajets]);
+  }
+  
 }
